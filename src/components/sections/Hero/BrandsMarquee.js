@@ -3,6 +3,7 @@ import Image from "next/image";
 import { mediaAlt, mediaUrl } from "@/lib/media";
 import Icon from "@/components/icons/Icon";
 import { scrollToElement } from "@/lib/scrollToSection";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 function BrandLogo({ brand, className }) {
   const logo = mediaUrl(brand.logo);
@@ -32,9 +33,8 @@ function BrandLogo({ brand, className }) {
 }
 
 export default function BrandsMarquee({ brands }) {
-  // дублируем массив, чтобы анимация зацикливалась без "скачка"
-  const items = [...brands, ...brands];
   const brandsRef = useRef(null);
+  const isMobile = useMediaQuery("(max-width: 767px)");
   const [expanded, setExpanded] = useState(false);
   const [hasCollapsed, setHasCollapsed] = useState(false);
   const hasMoreBrands = brands.length > 9;
@@ -52,37 +52,48 @@ export default function BrandsMarquee({ brands }) {
 
   return (
     <div ref={brandsRef}>
-      {/* Mobile: static 3×3 grid */}
-      <div className="grid grid-cols-3 items-center justify-items-center gap-x-4 gap-y-4 px-2 md:hidden">
-        {brands.slice(0, 9).map((brand, i) => (
-          <BrandLogo
-            key={`${brand.name}-${i}`}
-            brand={brand}
-            className="h-auto w-full max-w-[90px] object-contain"
-          />
-        ))}
+      <div className="md:overflow-hidden">
+        <div className="marquee-track grid grid-cols-3 items-center justify-items-center gap-x-4 gap-y-4 px-2 md:flex md:w-max md:gap-7 md:px-0">
+          {brands.slice(0, 9).map((brand, i) => (
+            <BrandLogo
+              key={`${brand.name}-${i}`}
+              brand={brand}
+              className="h-auto w-full max-w-[90px] object-contain md:w-auto md:max-w-none"
+            />
+          ))}
 
-        {hasMoreBrands && (
-          <div
-            id="more-brands"
-            aria-hidden={!expanded}
-            className={`col-span-3 grid transition-[grid-template-rows] duration-500 ease-in-out ${
-              expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-            }`}
-          >
-            <div className="min-h-0 overflow-hidden">
-              <div className="grid grid-cols-3 items-center justify-items-center gap-x-4 gap-y-4">
-                {brands.slice(9).map((brand, i) => (
-                  <BrandLogo
-                    key={`${brand.name}-${i + 9}`}
-                    brand={brand}
-                    className="h-auto w-full max-w-[90px] object-contain"
-                  />
-                ))}
+          {hasMoreBrands && (
+            <div
+              id="more-brands"
+              aria-hidden={isMobile && !expanded}
+              className={`col-span-3 grid transition-[grid-template-rows] duration-500 w-full ease-in-out md:contents ${
+                expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+              }`}
+            >
+              <div className="min-h-0 overflow-hidden md:contents">
+                <div className="grid grid-cols-3 items-center justify-items-center gap-x-4 gap-y-4 md:contents">
+                  {brands.slice(9).map((brand, i) => (
+                    <BrandLogo
+                      key={`${brand.name}-${i + 9}`}
+                      brand={brand}
+                      className="h-auto w-full max-w-[90px] object-contain md:w-auto md:max-w-none"
+                    />
+                  ))}
+                </div>
               </div>
             </div>
+          )}
+
+          <div aria-hidden="true" className="hidden md:contents">
+            {brands.map((brand, i) => (
+              <BrandLogo
+                key={`loop-${brand.name}-${i}`}
+                brand={brand}
+                className="h-auto w-full max-w-[90px] object-contain md:w-auto md:max-w-none"
+              />
+            ))}
           </div>
-        )}
+        </div>
       </div>
 
       {hasMoreBrands && (
@@ -103,19 +114,6 @@ export default function BrandsMarquee({ brands }) {
           />
         </button>
       )}
-
-      {/* Tablet+: marquee */}
-      <div className="hidden overflow-hidden md:block">
-        <div className="flex w-max gap-7 animate-marquee">
-          {items.map((brand, i) => (
-            <BrandLogo
-              key={`${brand.name}-${i}`}
-              brand={brand}
-              className="h-auto"
-            />
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

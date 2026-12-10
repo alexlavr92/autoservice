@@ -105,8 +105,10 @@ body {
   }
 }
 
-.animate-marquee {
-  animation: marquee 30s linear infinite;
+@media (min-width: 48rem) {
+  .marquee-track {
+    animation: marquee 30s linear infinite;
+  }
 }
 
 /** бренды карусель **/
