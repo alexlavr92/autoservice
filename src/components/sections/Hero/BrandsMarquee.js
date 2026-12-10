@@ -91,7 +91,7 @@ export default function BrandsMarquee({ brands }) {
           aria-expanded={expanded}
           aria-controls="more-brands"
           onClick={toggleExpanded}
-          className="mx-auto mt-5 flex items-center gap-2 text-xs font-bold md:hidden"
+          className="mx-auto mt-3 flex items-center gap-2 text-xs font-bold text-foreground-light dark:text-white md:hidden"
         >
           {expanded ? "Скрыть" : hasCollapsed ? "Показать ещё" : "Показать все"}
           <Icon
