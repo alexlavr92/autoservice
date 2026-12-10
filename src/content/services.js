@@ -489,6 +489,7 @@ export const services = [
 export function toServiceCard(service) {
     return {
         slug: service.slug,
+        modalKey: service.modalKey || service.slug,
         title: service.title,
         price: service.price,
         image: service.image,
@@ -499,6 +500,7 @@ export function toServiceDetail(service) {
     const modal = site.serviceModal;
     return {
         slug: service.slug,
+        modalKey: service.modalKey || service.slug,
         mark: modal.mark,
         title: service.title,
         description: service.description,

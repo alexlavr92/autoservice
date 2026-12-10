@@ -138,6 +138,7 @@ Consent и ошибки **один раз** в Options. Формы только 
 | ACF | JS |
 |---|---|
 | title / slug | |
+| `modal_key` | необязательный ключ для ссылки `?service=<ключ>`; если пустой, используется slug записи |
 | `price` | |
 | `image` | карточка |
 | `hero_image` | фон модалки |
@@ -149,7 +150,9 @@ Consent и ошибки **один раз** в Options. Формы только 
 | `price_list` repeater (title, price) | |
 | relationship `branches` | филиалы в модалке; пусто → все филиалы |
 
-Секция главной: relationship на `service`, на фронте карточка `{ slug, title, price, image }`.
+`modal_key` редактируется в полях услуги в WordPress. Он должен быть уникальным. Открытие карточки добавляет ключ в адресную строку, например `/?service=tyres`; переход по такой ссылке открывает соответствующую модалку, а закрытие модалки удаляет параметр. Поле добавляется в ACF-структуру запуском `scripts/wp-acf-fix.php` через WP-CLI.
+
+Секция главной: relationship на `service`, на фронте карточка `{ slug, modalKey, title, price, image }`.
 
 Фильтр филиалов в модалке — только relationship `branches`, **не** хардкод slug (`tyres-service` и т.п.).
 

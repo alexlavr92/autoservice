@@ -195,6 +195,7 @@ export const SITE_QUERY = `
               slug
               title
               serviceFields {
+                modalKey
                 price
                 image { ${MEDIA_EDGE} }
               }
@@ -322,6 +323,7 @@ export const SITE_QUERY = `
         slug
         title
         serviceFields {
+          modalKey
           price
           description
           benefitsTitle

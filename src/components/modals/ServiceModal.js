@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import Modal from '@/components/modals/Modal';
 import ServiceHero from '@/components/modals/service/ServiceHero';
 import ServiceBenefits from '@/components/modals/service/ServiceBenefits';
@@ -11,10 +12,12 @@ import Contacts from '@/components/sections/Contacts/Contacts';
 import ServiceContactForm from '@/components/modals/service/ServiceContactForm';
 import { useSiteData } from '@/components/SiteDataProvider';
 import { useModalStore } from '../../../public/store/useModalStore';
+import { getServiceModalKey, updateServiceModalUrl } from '@/lib/serviceModalUrl';
 
 export default function ServiceModal() {
     const { servicesBySlug, sections } = useSiteData();
     const { activeModal, modalPayload, closeModal } = useModalStore();
+    const openModal = useModalStore((state) => state.openModal);
     const isOpen = activeModal === 'service';
     const detail = servicesBySlug[modalPayload?.slug] ?? null;
     const contactsData = sections.find((section) => section.type === 'contacts');
@@ -30,9 +33,21 @@ export default function ServiceModal() {
         }
         : contactsData;
 
+    useEffect(() => {
+        const key = getServiceModalKey();
+        if (!key) return;
+
+        const service = Object.values(servicesBySlug).find((item) => item.modalKey === key);
+        if (service) openModal('service', { slug: service.slug });
+    }, [openModal, servicesBySlug]);
+
+    const handleClose = () => {
+        updateServiceModalUrl('');
+        closeModal();
+    };
 
     return (
-        <Modal isOpen={isOpen && !!detail} onClose={closeModal} variant="sheet" showClose>
+        <Modal isOpen={isOpen && !!detail} onClose={handleClose} variant="sheet" showClose>
             {detail && (
                 <div className="bg-background-secondary rounded-[30] text-foreground">
                     <ServiceHero data={detail} />

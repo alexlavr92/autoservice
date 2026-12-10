@@ -173,6 +173,7 @@ export function mapServiceRecord(node) {
     const branchSlugs = (f.branches?.nodes || []).map(nodeSlug).filter(Boolean);
     return {
         slug: node.slug,
+        modalKey: String(f.modalKey || '').trim() || node.slug,
         title: node.title || '',
         price: f.price || '',
         image: mapMedia(f.image),
@@ -205,6 +206,7 @@ export function mapServiceRecord(node) {
 export function toServiceCard(service) {
     return {
         slug: service.slug,
+        modalKey: service.modalKey || service.slug,
         title: service.title,
         price: service.price,
         image: service.image,
@@ -215,6 +217,7 @@ export function toServiceDetail(service, {site, forms}) {
     const modal = site.serviceModal || {};
     return {
         slug: service.slug,
+        modalKey: service.modalKey || service.slug,
         mark: modal.mark,
         title: service.title,
         description: service.description,
@@ -576,6 +579,7 @@ function mapSection(type, layout, ctx) {
                 if (rec) return toServiceCard(rec);
                 return {
                     slug: node.slug,
+                    modalKey: node.serviceFields?.modalKey || node.slug,
                     title: node.title || '',
                     price: node.serviceFields?.price || '',
                     image: mapMedia(node.serviceFields?.image),

@@ -263,6 +263,19 @@ as_add(
 	)
 );
 
+as_add(
+	array(
+		'key'                => 'field_as_service_modal_key',
+		'name'               => 'modal_key',
+		'type'               => 'text',
+		'label'              => 'Ключ ссылки модального окна',
+		'instructions'       => 'Значение для URL ?service=ключ. Ключ должен быть уникальным. Если оставить поле пустым, используется slug услуги.',
+		'parent'             => 'group_6a8551d421a55',
+		'show_in_graphql'    => 1,
+		'graphql_field_name' => 'modalKey',
+	)
+);
+
 if ( function_exists( 'graphql_get_schema' ) ) {
 	graphql_get_schema();
 }
