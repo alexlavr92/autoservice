@@ -88,6 +88,8 @@ function autoservice_options_page_defs() {
 			'menu_slug'  => 'site-contact-form',
 			'icon_url'   => 'dashicons-email-alt',
 			'position'   => '3.10',
+			'show_in_graphql' => true,
+			'graphql_type_name' => 'ContactSettings',
 		),
 		array(
 			'page_title' => 'Контакты',
@@ -102,6 +104,8 @@ function autoservice_options_page_defs() {
 			'menu_slug'  => 'site-feedback',
 			'icon_url'   => 'dashicons-format-chat',
 			'position'   => '3.12',
+			'show_in_graphql' => true,
+			'graphql_type_name' => 'FeedbackSettings',
 		),
 		array(
 			'page_title' => 'Шапка и футер',
@@ -168,19 +172,22 @@ function autoservice_register_options_pages() {
 	);
 
 	foreach ( autoservice_options_page_defs() as $page ) {
-		acf_add_options_page(
-			array(
-				'page_title'      => $page['page_title'],
-				'menu_title'      => $page['menu_title'],
-				'menu_slug'       => $page['menu_slug'],
-				'parent_slug'     => false,
-				'capability'      => 'edit_posts',
-				'redirect'        => false,
-				'icon_url'        => $page['icon_url'],
-				'position'        => $page['position'],
-				'show_in_graphql' => false,
-			)
+		$options_page = array(
+			'page_title'      => $page['page_title'],
+			'menu_title'      => $page['menu_title'],
+			'menu_slug'       => $page['menu_slug'],
+			'parent_slug'     => false,
+			'capability'      => 'edit_posts',
+			'redirect'        => false,
+			'icon_url'        => $page['icon_url'],
+			'position'        => $page['position'],
+			'show_in_graphql' => false,
 		);
+		if ( ! empty( $page['show_in_graphql'] ) ) {
+			$options_page['show_in_graphql'] = true;
+			$options_page['graphql_type_name'] = $page['graphql_type_name'];
+		}
+		acf_add_options_page( $options_page );
 	}
 
 	acf_add_options_sub_page(

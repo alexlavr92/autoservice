@@ -103,12 +103,14 @@ Consent и ошибки **один раз** в Options. Формы только 
 | форма | поля |
 |---|---|
 | `contact` | `timing_label` + repeater **подписей** с фиксированными value (`today/week/month/other`); `branch_label` + option «не имеет значения» с **фиксированным** `value: any` (label из поля формы / Options, не свободный value); `extra_title`; `vin` как отдельный тип (`type: vin`, не `text`); `part_name_*` + repeater строк запчастей + флаг `allow_custom` |
-| `feedback` | `branch_label`; `message_label`, `message_hint`, `message_placeholder` |
+| `feedback` | `feedback_branch_label`; `message_label`, `message_hint`, `message_placeholder` |
 | `quick` / `commercial` | только name / phone / carBrand / submit |
 
 Опции марок и филиалов — relationship / из CPT, не ручной дубль списка.
 
-На фронте mapper собирает привычный `fields[]` / `radioGroups[]`. Компоненты уже едят этот shape.
+На фронте mapper собирает привычный `fields[]` / `radioGroups[]`. Для `contact` и `feedback` подписи филиала хранятся отдельно: `branch_label` и `feedback_branch_label`. Формы запрашиваются через отдельные GraphQL options pages: `contactSettings.formContactFields` и `feedbackSettings.formFeedbackFields`.
+
+Чтобы подключить отдельные GraphQL options pages форм, обнови `scripts/mu-plugins/autoservice-admin.php` в `wp-content/mu-plugins`, затем один раз запусти `scripts/wp-acf-separate-contact-form.php` и `scripts/wp-acf-separate-feedback-branch.php` через WP-CLI. Миграции назначат группам типы `ContactSettings` / `FeedbackSettings`; Feedback также переименует поле и скопирует текущее общее значение, только если отдельное значение ещё не задано.
 
 ---
 

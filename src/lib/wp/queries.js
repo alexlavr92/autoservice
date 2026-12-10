@@ -95,44 +95,6 @@ export const SITE_QUERY = `
         phoneRequired
         submitLabel
       }
-      formContactFields {
-        allowCustom
-        branchAnyLabel
-        branchLabel
-        extraTitle
-        nameLabel
-        namePlaceholder
-        nameRequired
-        partNameLabel
-        partNamePlaceholder
-        partNameRequired
-        partOptions { label }
-        phoneLabel
-        phonePlaceholder
-        phoneRequired
-        submitLabel
-        timingLabel
-        timingOptions { value label }
-        vinLabel
-        vinPlaceholder
-        vinRequired
-        carBrandLabel
-        carBrandPlaceholder
-        carBrandRequired
-      }
-      formFeedbackFields {
-        branchLabel
-        messageHint
-        messageLabel
-        messagePlaceholder
-        nameLabel
-        namePlaceholder
-        nameRequired
-        phoneLabel
-        phonePlaceholder
-        phoneRequired
-        submitLabel
-      }
       brands {
         brandsList {
           name
@@ -295,6 +257,48 @@ export const SITE_QUERY = `
           title
           photo { ${MEDIA_EDGE} }
         }
+      }
+    }
+    feedbackSettings {
+      formFeedbackFields {
+        feedbackBranchLabel
+        messageHint
+        messageLabel
+        messagePlaceholder
+        nameLabel
+        namePlaceholder
+        nameRequired
+        phoneLabel
+        phonePlaceholder
+        phoneRequired
+        submitLabel
+      }
+    }
+    contactSettings {
+      formContactFields {
+        allowCustom
+        branchAnyLabel
+        branchLabel
+        extraTitle
+        nameLabel
+        namePlaceholder
+        nameRequired
+        partNameLabel
+        partNamePlaceholder
+        partNameRequired
+        partOptions { label }
+        phoneLabel
+        phonePlaceholder
+        phoneRequired
+        submitLabel
+        timingLabel
+        timingOptions { value label }
+        vinLabel
+        vinPlaceholder
+        vinRequired
+        carBrandLabel
+        carBrandPlaceholder
+        carBrandRequired
       }
     }
     branches(first: 20) {

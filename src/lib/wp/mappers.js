@@ -398,8 +398,9 @@ function mapSite(raw, branches) {
 
 function mapForms(raw, site, brands, branches) {
     const settings = raw.siteSettings || {};
+    const contactSettings = raw.contactSettings || {};
     const otherLabel = site.labels.brandOther;
-    const anyLabel = settings.formContactFields?.branchAnyLabel || 'Не имеет значения';
+    const anyLabel = contactSettings.formContactFields?.branchAnyLabel || 'Не имеет значения';
 
     const quick = withShared(
         {
@@ -415,7 +416,7 @@ function mapForms(raw, site, brands, branches) {
         },
         site,
     );
-    const contactGroup = settings.formContactFields || {};
+    const contactGroup = contactSettings.formContactFields || {};
     const contact = withShared(
         {
             fields: namePhoneCarFields(contactGroup, brands, otherLabel),
@@ -461,13 +462,13 @@ function mapForms(raw, site, brands, branches) {
         },
         site,
     );
-    const feedbackGroup = settings.formFeedbackFields || {};
+    const feedbackGroup = raw.feedbackSettings?.formFeedbackFields || {};
     const feedback = withShared(
         {
             fields: namePhoneCarFields(feedbackGroup, brands, otherLabel),
             branch: {
                 name: 'branch',
-                label: feedbackGroup.branchLabel || '',
+                label: feedbackGroup.feedbackBranchLabel || '',
                 required: true,
                 options: branchFormOptions(branches),
             },

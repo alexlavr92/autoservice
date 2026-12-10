@@ -305,8 +305,6 @@ $relocate = array(
 	'group_6a8563ec447ff' => 'site-services',
 	'group_6aa2630e44552' => 'site-services',
 	'group_6a85657edc994' => 'site-commercial',
-	'group_6a85673864a33' => 'site-contact-form',
-	'group_6a856c356e147' => 'site-feedback',
 );
 
 foreach ( $relocate as $key => $slug ) {
