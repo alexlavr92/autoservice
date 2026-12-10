@@ -276,6 +276,22 @@ as_add(
 	)
 );
 
+as_add(
+	array(
+		'key'                => 'field_as_seo_og_image',
+		'name'               => 'og_image',
+		'type'               => 'image',
+		'label'              => 'Изображение Open Graph',
+		'instructions'       => 'Изображение для превью ссылки в соцсетях. Рекомендуемый размер — 1200×630 px.',
+		'parent'             => 'group_6a855d6421951',
+		'return_format'      => 'array',
+		'preview_size'       => 'medium',
+		'library'            => 'all',
+		'show_in_graphql'    => 1,
+		'graphql_field_name' => 'ogImage',
+	)
+);
+
 if ( function_exists( 'graphql_get_schema' ) ) {
 	graphql_get_schema();
 }

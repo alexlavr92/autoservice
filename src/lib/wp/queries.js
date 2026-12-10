@@ -42,7 +42,11 @@ export const SITE_QUERY = `
           }
         }
       }
-      seoFields { seoTitle seoDescription }
+      seoFields {
+        seoTitle
+        seoDescription
+        ogImage { ${MEDIA_EDGE} }
+      }
       modalErrorsFields {
         callModalTitle
         formSuccessMessage

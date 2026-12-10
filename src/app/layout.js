@@ -13,6 +13,7 @@ import AboutVideoModal from "@/components/modals/AboutVideoModal";
 import { SiteDataProvider } from '@/components/SiteDataProvider';
 import NavigationProgress from '@/components/NavigationProgress';
 import { loadSiteData } from '@/lib/wp/load';
+import { createSocialMetadata } from '@/lib/socialMetadata';
 
 const fontVariables = [
     muller.variable,
@@ -25,9 +26,19 @@ const fontVariables = [
 
 export async function generateMetadata() {
     const data = await loadSiteData();
+    const seoTitle = data.site.seo.title;
+    const seoDescription = data.site.seo.description;
+
     return {
-        title: data.site.seo.title,
-        description: data.site.seo.description,
+        metadataBase: new URL('https://autoritet-auto.ru'),
+        title: seoTitle,
+        description: seoDescription,
+        ...createSocialMetadata({
+            seoTitle,
+            seoDescription,
+            siteName: seoTitle,
+            image: data.site.seo.ogImage,
+        }),
     };
 }
 

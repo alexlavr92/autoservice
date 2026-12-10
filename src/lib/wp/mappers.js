@@ -323,6 +323,7 @@ function mapSite(raw, branches) {
         seo: {
             title: seo.seoTitle || '',
             description: seo.seoDescription || '',
+            ogImage: mapMedia(seo.ogImage),
         },
         labels: {
             branches: labels.branches || '',

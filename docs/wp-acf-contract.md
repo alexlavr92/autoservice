@@ -34,6 +34,7 @@ Mapper `mapWpPage` / WPGraphQL — отдельный шаг. Он собира�
 |---|---|
 | `seo_title` | `site.seo.title` |
 | `seo_description` | `site.seo.description` |
+| `og_image` | `site.seo.ogImage` — изображение Open Graph/Twitter Card (рекомендуемый размер 1200×630 px) |
 
 ### Header / footer
 
