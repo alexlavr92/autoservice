@@ -112,6 +112,8 @@ Consent и ошибки **один раз** в Options. Формы только 
 
 Чтобы подключить отдельные GraphQL options pages форм, обнови `scripts/mu-plugins/autoservice-admin.php` в `wp-content/mu-plugins`, затем один раз запусти `scripts/wp-acf-separate-contact-form.php` и `scripts/wp-acf-separate-feedback-branch.php` через WP-CLI. Миграции назначат группам типы `ContactSettings` / `FeedbackSettings`; Feedback также переименует поле и скопирует текущее общее значение, только если отдельное значение ещё не задано.
 
+Обычные заявки (`contact`, `quick`, `commercial`) отправляются на email и в Max выбранного филиала; если филиал не выбран — всем филиалам. Адреса из списка `notify_emails` получают дополнительную копию обычной заявки. Форма `feedback` отправляется только на `feedback_manager_email`.
+
 ---
 
 ## CPT `branch`

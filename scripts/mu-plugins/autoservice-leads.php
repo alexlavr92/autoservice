@@ -29,9 +29,28 @@ function autoservice_leads_register_fields() {
 					'label'           => '',
 					'name'            => '',
 					'type'            => 'message',
-					'message'         => 'Обычные заявки отправляются на email и в Max выбранного филиала, а если филиал не выбран — всем филиалам. Форма Feedback отправляется только менеджеру по работе с клиентами. Для Max создайте бота, добавьте его в чаты филиалов и укажите токен и chat_id ниже.',
+					'message'         => 'Обычные заявки отправляются на email и в Max выбранного филиала, а если филиал не выбран — всем филиалам. Дополнительные копии отправляются на email ниже. Форма Feedback отправляется только менеджеру по работе с клиентами. Для Max создайте бота, добавьте его в чаты филиалов и укажите токен и chat_id ниже.',
 					'new_lines'       => 'wpautop',
 					'esc_html'        => 0,
+					'show_in_graphql' => 0,
+				),
+				array(
+					'key'          => 'field_as_notify_emails',
+					'label'        => 'Дополнительные email для заявок',
+					'name'         => 'notify_emails',
+					'type'         => 'repeater',
+					'instructions' => 'Копии обычных заявок отправляются на все указанные адреса дополнительно к email филиала. Для формы Feedback эти адреса не используются.',
+					'layout'       => 'table',
+					'button_label' => 'Добавить email',
+					'sub_fields'   => array(
+						array(
+							'key'      => 'field_as_notify_emails_email',
+							'label'    => 'Email',
+							'name'     => 'email',
+							'type'     => 'email',
+							'required' => 1,
+						),
+					),
 					'show_in_graphql' => 0,
 				),
 				array(
@@ -219,6 +238,35 @@ function autoservice_leads_text( $value ) {
 	return sanitize_text_field( is_scalar( $value ) ? (string) $value : '' );
 }
 
+function autoservice_leads_notify_emails() {
+	$emails = array();
+	$rows   = autoservice_leads_option( 'notify_emails' );
+
+	if ( is_array( $rows ) ) {
+		foreach ( $rows as $row ) {
+			$email = '';
+			if ( is_array( $row ) ) {
+				$email = isset( $row['email'] ) ? (string) $row['email'] : '';
+			} elseif ( is_string( $row ) ) {
+				$email = $row;
+			}
+			$email = sanitize_email( $email );
+			if ( is_email( $email ) ) {
+				$emails[] = $email;
+			}
+		}
+	}
+
+	if ( ! $emails ) {
+		$legacy = sanitize_email( (string) autoservice_leads_option( 'notify_email' ) );
+		if ( is_email( $legacy ) ) {
+			$emails[] = $legacy;
+		}
+	}
+
+	return array_values( array_unique( $emails ) );
+}
+
 function autoservice_leads_branches() {
 	$chat_ids = array(
 		'dorozhnaya'   => trim( (string) autoservice_leads_option( 'max_chat_id_1' ) ),
@@ -324,6 +372,10 @@ function autoservice_leads_handle( WP_REST_Request $request ) {
 			$target_branches = $branches;
 		}
 
+		if ( empty( $target_branches ) ) {
+			return new WP_Error( 'not_configured', 'Филиалы для уведомлений не найдены.', array( 'status' => 503 ) );
+		}
+
 		if ( ! $branch_slug ) {
 			$params['branch'] = 'Не выбран';
 		}
@@ -349,6 +401,12 @@ function autoservice_leads_handle( WP_REST_Request $request ) {
 				);
 			}
 			$email_tos[ $slug ] = $branch_record['email'];
+		}
+
+		foreach ( autoservice_leads_notify_emails() as $email ) {
+			if ( ! in_array( $email, $email_tos, true ) ) {
+				$email_tos[] = $email;
+			}
 		}
 	}
 
