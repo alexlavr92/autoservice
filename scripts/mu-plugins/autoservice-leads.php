@@ -591,11 +591,8 @@ function autoservice_leads_format_max_json( $lead ) {
 function autoservice_leads_send_max( $token, $chat_id, $text ) {
 	$query = array();
 	if ( '' !== $chat_id ) {
-		$query['user_id'] = $chat_id;
-	} 
-	//else {
-	//	$query['user_id'] = $user_id;
-	//}
+		$query['chat_id'] = $chat_id;
+	}
 
 	$url = add_query_arg( $query, 'https://platform-api2.max.ru/messages' );
 
