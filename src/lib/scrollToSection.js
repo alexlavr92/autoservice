@@ -10,15 +10,6 @@ export function getLenis() {
     return lenisInstance;
 }
 
-function headerOffsetPx() {
-    if (typeof document === 'undefined') return 0;
-    const raw = getComputedStyle(document.documentElement)
-        .getPropertyValue('--header-offset')
-        .trim();
-    const n = Number.parseFloat(raw);
-    return Number.isFinite(n) ? n : 0;
-}
-
 /**
  * Smooth-scroll to a DOM element.
  * Uses Lenis when available; falls back to native scrollIntoView.
@@ -29,10 +20,8 @@ function headerOffsetPx() {
 export function scrollToElement(el, {behavior = 'smooth'} = {}) {
     if (typeof document === 'undefined' || !el) return false;
 
-    const offset = -headerOffsetPx();
-
     if (lenisInstance && behavior !== 'auto') {
-        lenisInstance.scrollTo(el, {offset});
+        lenisInstance.scrollTo(el);
         return true;
     }
 

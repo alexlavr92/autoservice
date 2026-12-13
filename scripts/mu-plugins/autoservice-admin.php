@@ -10,6 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 add_action( 'acf/init', 'autoservice_register_options_pages' );
+add_action( 'acf/init', 'autoservice_register_branch_social_fields', 20 );
+add_action( 'acf/init', 'autoservice_register_branch_contact_fields', 20 );
 add_filter( 'acf/validate_options_page', 'autoservice_keep_fractional_menu_position' );
 add_filter( 'register_post_type_args', 'autoservice_post_type_args', 20, 2 );
 add_action( 'admin_menu', 'autoservice_register_content_shortcuts', 9 );
@@ -199,6 +201,83 @@ function autoservice_register_options_pages() {
 			'capability'      => 'edit_posts',
 			'redirect'        => false,
 			'show_in_graphql' => false,
+		)
+	);
+}
+
+function autoservice_register_branch_social_fields() {
+	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
+		return;
+	}
+
+	acf_add_local_field_group(
+		array(
+			'key'                   => 'group_autoservice_branch_socials',
+			'title'                 => 'Социальные сети филиала',
+			'show_in_graphql'       => 1,
+			'graphql_field_name'    => 'branchSocialsFields',
+			'graphql_types'         => array( 'Branch' ),
+			'fields'                => array(
+				array(
+					'key'             => 'field_autoservice_branch_telegram_url',
+					'label'           => 'Telegram URL',
+					'name'            => 'telegram_url',
+					'type'            => 'url',
+					'instructions'    => 'Полная ссылка на Telegram филиала.',
+					'show_in_graphql' => 1,
+				),
+				array(
+					'key'             => 'field_autoservice_branch_whatsapp_url',
+					'label'           => 'WhatsApp URL',
+					'name'            => 'whatsapp_url',
+					'type'            => 'url',
+					'instructions'    => 'Полная ссылка на WhatsApp филиала.',
+					'show_in_graphql' => 1,
+				),
+			),
+			'location'              => array(
+				array(
+					array(
+						'param'    => 'post_type',
+						'operator' => '==',
+						'value'    => 'branch',
+					),
+				),
+			),
+		)
+	);
+}
+
+function autoservice_register_branch_contact_fields() {
+	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
+		return;
+	}
+
+	acf_add_local_field_group(
+		array(
+			'key'                   => 'group_autoservice_branch_contacts',
+			'title'                 => 'Контакты филиала',
+			'show_in_graphql'       => 1,
+			'graphql_field_name'    => 'branchContactFields',
+			'graphql_types'         => array( 'Branch' ),
+			'fields'                => array(
+				array(
+					'key'             => 'field_autoservice_branch_email',
+					'label'           => 'Email филиала',
+					'name'            => 'email',
+					'type'            => 'email',
+					'show_in_graphql' => 1,
+				),
+			),
+			'location'              => array(
+				array(
+					array(
+						'param'    => 'post_type',
+						'operator' => '==',
+						'value'    => 'branch',
+					),
+				),
+			),
 		)
 	);
 }

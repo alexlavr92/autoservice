@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 export const useModalStore = create((set) => ({
-    activeModal: null, // 'call' | 'service' | 'specialOffer' | 'commercial' | null
+    activeModal: null, // 'call' | 'service' | 'specialOffer' | 'commercial' | 'branchContacts' | null
     modalPayload: null,
     legalSlug: null,
     panoramaUrl: null,

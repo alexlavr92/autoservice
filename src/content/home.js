@@ -1,5 +1,5 @@
 import { img } from '@/lib/media';
-import { mockBranches, branchMessengers } from '@/content/branches';
+import { mockBranches } from '@/content/branches';
 import { brands } from '@/content/brands';
 import { services, toServiceCard } from '@/content/services';
 import { forms } from '@/content/forms';
@@ -318,7 +318,6 @@ export const mockPage = {
             mark: 'F&Q',
             title: 'Мы собрали список\nсамых частых вопросов',
             cta: { label: 'Смотреть все' },
-            messengers: branchMessengers(),
             items: [
                 {
                     id: 1,

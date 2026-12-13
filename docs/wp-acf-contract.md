@@ -121,16 +121,27 @@ Consent и ошибки **один раз** в Options. Формы только 
 | ACF | JS |
 |---|---|
 | WP title | `name` |
-| slug | `dorozhnaya`, `maya` |
+| slug | `dorozhnaya`, `maya`, `borodinskaya` |
 | `title`, `short_name`, `form_label` | |
 | `work_hours`, `address`, `phone` | |
 | `panorama_url`, `map_url`, `marker_x/y` | `panoramaUrl` открывается iframe-модалкой (`PanoramaModal`), не как обычный `href` |
 | `messenger_url`, `messenger_logo` | |
+| `telegram_url`, `whatsapp_url` (GraphQL: `branchSocialsFields.telegramUrl`, `whatsappUrl`) | URL соцсетей филиала |
+| `email` (GraphQL: `branchContactFields.email`) | Email для связи с филиалом |
 | `footer_logo`, `footer_logo_dark` | |
+
+Max использует `messenger_url` и `messenger_logo`; для Telegram и WhatsApp задаются отдельные URL в группе `branchSocialsFields`. Пустые ссылки не отображаются.
 
 Подписи кнопок панорамы / карты — хардкод на фронте (`BranchCard`), не поля филиала.
 
-Шапка / FAQ messengers и футер-ссылки собираются из филиалов. Радио форм — `slug` + `form_label`; в `contact` дополнительно option `any`.
+Шапка, карта, отзывы, формы и футер используют записи CPT `branch`. Радио форм — `slug` + `form_label`; в `contact` дополнительно option `any`. Для показа точки на карте заполните `marker_x` и `marker_y` в процентах от размеров изображения.
+
+Чтобы добавить филиал:
+
+1. Обновите `autoservice-admin.php` и `autoservice-leads.php` в `wp-content/mu-plugins` и убедитесь, что GraphQL-схема обновилась. Сначала обновляется WordPress, затем Next.js с запросом `branchSocialsFields`.
+2. В WordPress откройте **Филиалы → Добавить новый**. Для третьего филиала используйте slug `borodinskaya`, заголовок `Филиал 3`, поле `title` — `Бородинская`, `short_name` — `ф-л Бородинская`, `form_label` — `филиал на Бородинской`, адрес `г. Краснодар, ул. Бородинская, д. 156/25`, телефон `+7 (861) 202-52-80`, график `Ежедневно с 9:00 до 20:00`. Также заполните реальные ссылки карты/панорамы и координаты маркера.
+3. В группе **Социальные сети филиала** внесите Telegram и WhatsApp URL. Max по-прежнему настраивается в `messenger_url` / `messenger_logo`.
+4. Для маршрутизации заявок в Max задайте `max_chat_id_3` на странице настроек уведомлений. Для отзывов создавайте записи CPT `review` и связывайте их с новым филиалом; вкладка филиала и варианты в формах появятся из списка автоматически.
 
 ---
 

@@ -1,346 +1,447 @@
-'use client';
+"use client";
 
-import {useEffect, useRef, useState} from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
-import {usePathname} from 'next/navigation';
-import {useSiteData} from '@/components/SiteDataProvider';
-import {getHashId, scrollToSection} from '@/lib/scrollToSection';
-import {mediaAlt, mediaUrl} from '@/lib/media';
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Container } from "@/components/Container";
+import Icon from "@/components/icons/Icon";
+import BranchSocialLinks from "@/components/branches/BranchSocialLinks";
+import { useSiteData } from "@/components/SiteDataProvider";
+import { getHashId, getLenis, scrollToSection } from "@/lib/scrollToSection";
+import { mediaAlt, mediaUrl } from "@/lib/media";
 
-function MenuToggleIcon({open}) {
-    return (
-        <span className="relative block size-5" aria-hidden>
-            <span
-                className={`absolute left-0 top-1 block h-px w-5 origin-center bg-current transition-transform duration-300 ${
-                    open ? 'translate-y-1.5 rotate-45' : ''
-                }`}
-            />
-            <span
-                className={`absolute left-0 top-2.5 block h-px w-5 bg-current transition-opacity duration-300 ${
-                    open ? 'opacity-0' : ''
-                }`}
-            />
-            <span
-                className={`absolute left-0 top-4 block h-px w-5 origin-center bg-current transition-transform duration-300 ${
-                    open ? '-translate-y-1.5 -rotate-45' : ''
-                }`}
-            />
-        </span>
-    );
+const subscribeToHydration = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
+function MenuToggleIcon({ open }) {
+  return (
+    <span
+      className={`relative block size-5 ${open ? "text-primary" : ""}`}
+      aria-hidden
+    >
+      <span
+        className={`absolute left-0 top-1 block h-px w-5 origin-center bg-current transition-transform duration-300 ${open ? "translate-y-1.5 rotate-45" : ""}`}
+      />
+      <span
+        className={`absolute left-0 top-2.5 block h-px w-5 bg-current transition-opacity duration-300 ${open ? "opacity-0" : ""}`}
+      />
+      <span
+        className={`absolute left-0 top-4 block h-px w-5 origin-center bg-current transition-transform duration-300 ${open ? "-translate-y-1.5 -rotate-45" : ""}`}
+      />
+    </span>
+  );
 }
 
-export default function MainNav({data, isHome, collapsed}) {
-    const {branches: mockBranches} = useSiteData();
-    const pathname = usePathname();
-    const [branchesOpen, setBranchesOpen] = useState(false);
-    const [menuOpen, setMenuOpen] = useState(false);
-    const branchesRef = useRef(null);
-    const menuRef = useRef(null);
+function BranchAddress({ branch, className = "" }) {
+  const address = String(branch.address || "")
+    .replace(/^г\.\s*Краснодар,\s*/i, "")
+    .trim();
 
-    useEffect(() => {
-        if (!branchesOpen) return;
+  return <span className={`whitespace-pre-line ${className}`}>{address}</span>;
+}
 
-        const onPointerDown = (e) => {
-            if (!branchesRef.current?.contains(e.target)) {
-                setBranchesOpen(false);
-            }
-        };
+function BranchInfoRow({ workHours, compact = false }) {
+  return (
+    <div
+      className={`flex items-center justify-start text-white/80 ${
+        compact ? "gap-3 text-[10px]" : "gap-6 text-sm"
+      }`}
+    >
+      <span
+        className={`inline-flex items-center whitespace-nowrap ${
+          compact ? "gap-1" : "gap-2"
+        }`}
+      >
+        <Icon
+          name="map"
+          className={`${compact ? "size-3" : "size-[20]"} text-primary`}
+          aria-hidden
+        />
+        г. Краснодар
+      </span>
+      <span
+        className={`inline-flex items-center whitespace-nowrap ${
+          compact ? "gap-1" : "gap-2"
+        }`}
+      >
+        <Icon
+          name="clock"
+          className={`${compact ? "size-3" : "size-[20]"} text-primary`}
+          aria-hidden
+        />
+        {workHours}
+      </span>
+    </div>
+  );
+}
 
-        document.addEventListener('pointerdown', onPointerDown);
-        return () => document.removeEventListener('pointerdown', onPointerDown);
-    }, [branchesOpen]);
+function BranchCard({ branch, onClick }) {
+  return (
+    <div className="flex min-w-0 items-center gap-4 whitespace-nowrap text-sm font-medium">
+      <span className="min-w-0">
+        <BranchAddress branch={branch} className="whitespace-nowrap" />
+      </span>
+      <div className="flex shrink-0 items-center gap-4">
+        <a
+          href={`tel:${String(branch.phone || "").replace(/\D/g, "")}`}
+          className="inline-flex items-center gap-1.5 whitespace-nowrap transition hover:opacity-65"
+          onClick={onClick}
+        >
+          <Icon name="phone-filled" className="size-3.5" aria-hidden />
+          {branch.phone}
+        </a>
+        <BranchSocialLinks branch={branch} onClick={onClick} compact />
+      </div>
+    </div>
+  );
+}
 
-    useEffect(() => {
-        if (!menuOpen) return;
+export default function MainNav({ data }) {
+  const { branches } = useSiteData();
+  const pathname = usePathname();
+  const [branchesOpen, setBranchesOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const isClient = useSyncExternalStore(
+    subscribeToHydration,
+    getClientSnapshot,
+    getServerSnapshot,
+  );
+  const branchesRef = useRef(null);
+  const menuRef = useRef(null);
+  const menuPanelRef = useRef(null);
+  const pendingScrollRef = useRef(null);
 
-        const onPointerDown = (e) => {
-            if (!menuRef.current?.contains(e.target)) {
-                setMenuOpen(false);
-            }
-        };
-        const onKeyDown = (e) => {
-            if (e.key === 'Escape') setMenuOpen(false);
-        };
+  useEffect(
+    () => () => {
+      if (pendingScrollRef.current !== null) {
+        window.clearTimeout(pendingScrollRef.current);
+      }
+    },
+    [],
+  );
 
-        document.addEventListener('pointerdown', onPointerDown);
-        document.addEventListener('keydown', onKeyDown);
-        return () => {
-            document.removeEventListener('pointerdown', onPointerDown);
-            document.removeEventListener('keydown', onKeyDown);
-        };
-    }, [menuOpen]);
+  useEffect(() => {
+    if (!branchesOpen) return;
 
-    const closeMenu = () => setMenuOpen(false);
-
-    const handleNavClick = (e, href) => {
-        const id = getHashId(href);
-        if (!id) {
-            closeMenu();
-            return;
-        }
-
-        // On home: smooth-scroll in place instead of full navigation
-        if (pathname === '/') {
-            e.preventDefault();
-            scrollToSection(id);
-            window.history.pushState(null, '', `/#${id}`);
-        }
-
-        closeMenu();
+    const onPointerDown = (event) => {
+      if (!branchesRef.current?.contains(event.target)) setBranchesOpen(false);
+    };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setBranchesOpen(false);
     };
 
-    return (
-        <nav className="relative flex flex-col gap-5 xl:gap-4 pt-5 md:pt-2 pb-4 md:pb-2 xl:pt-2 xl:pb-2 text-lg text-foreground-fixed lg:flex-row lg:items-center lg:justify-between lg:gap-0">
-            {/* Logo + actions (< lg) */}
-            <div className="flex items-center justify-between lg:hidden">
-                <Link href="/">
-                    <Image
-                        src={mediaUrl(data.logo)}
-                        alt={mediaAlt(data.logo)}
-                        width={343}
-                        height={122}
-                        loading="eager"
-                        className="h-auto w-24 md:w-36"
-                    />
-                </Link>
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [branchesOpen]);
 
-                <div className="flex items-center gap-5 md:gap-7">
-                    {data.socials.map((social, i) => (
-                        <a
-                            key={`${social.name}-${i}`}
-                            href={social.url}
-                            className="transition hover:opacity-60"
-                            aria-label={social.alt || social.name}
-                        >
-                            {mediaUrl(social.logoDark || social.logo) && (
-                                <Image
-                                    src={mediaUrl(social.logoDark || social.logo)}
-                                    alt={mediaAlt(social.logoDark || social.logo, social.alt)}
-                                    width={60}
-                                    height={60}
-                                    className="size-[30px]"
-                                />
-                            )}
-                        </a>
-                    ))}
+  useEffect(() => {
+    if (!menuOpen) return;
 
-                    {/* Tablet: Филиалы */}
-                    <div className="relative hidden md:block" ref={branchesRef}>
-                        <button
-                            type="button"
-                            onClick={() => setBranchesOpen((v) => !v)}
-                            aria-expanded={branchesOpen}
-                            className="inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-foreground-fixed px-8 py-1.5 text-base text-foreground-fixed transition hover:bg-white/5"
-                        >
-                            Филиалы
-                            <MenuToggleIcon open={branchesOpen} />
-                        </button>
+    const onPointerDown = (event) => {
+      if (
+        !menuRef.current?.contains(event.target) &&
+        !menuPanelRef.current?.contains(event.target)
+      ) {
+        setMenuOpen(false);
+      }
+    };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
 
-                        {branchesOpen && (
-                            <div className="absolute right-0 z-50 mt-2 min-w-[260px] rounded-[20px] border border-white/15 bg-black/95 p-3 shadow-lg backdrop-blur-sm">
-                                <div className="flex flex-col gap-2">
-                                    {mockBranches.map((branch) => (
-                                        <a
-                                            key={branch.id}
-                                            href={`tel: ${String(branch.phone || '').replace(/\D/g, '')}`}
-                                            className="rounded-xl border border-white/10 px-3 py-2.5 transition hover:bg-white/5"
-                                            onClick={() => setBranchesOpen(false)}
-                                        >
-                                            <span className="block text-sm font-medium text-foreground-fixed">
-                                                {branch.shortName}
-                                            </span>
-                                            <span className="mt-0.5 block text-xs text-white/60">
-                                                {branch.phone}
-                                            </span>
-                                        </a>
-                                    ))}
-                                    {mockBranches.map((branch) => (
-                                        <a
-                                            key={`${branch.id}-messenger`}
-                                            href={branch.messenger.url}
-                                            className="flex items-center gap-2.5 rounded-xl border border-white/10 px-3 py-2.5 transition hover:bg-white/5"
-                                            onClick={() => setBranchesOpen(false)}
-                                        >
-                                            {mediaUrl(branch.messenger?.logo) && (
-                                            <Image
-                                                src={mediaUrl(branch.messenger.logo)}
-                                                alt={mediaAlt(branch.messenger.logo, branch.messenger.alt)}
-                                                width={60}
-                                                height={60}
-                                                className="size-[24px]"
-                                            />
-                                            )}
-                                            <span className="text-sm text-foreground-fixed">
-                                                {branch.shortName}
-                                            </span>
-                                        </a>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-                    </div>
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
 
-                    {/* Mobile: burger */}
-                    <div className="relative md:hidden" ref={menuRef}>
-                        <button
-                            type="button"
-                            onClick={() => setMenuOpen((v) => !v)}
-                            aria-expanded={menuOpen}
-                            aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
-                            className="flex cursor-pointer items-center justify-center p-1"
-                        >
-                            <MenuToggleIcon open={menuOpen} />
-                        </button>
+  useEffect(() => {
+    if (!menuOpen) return;
 
-                        {menuOpen && (
-                            <div className="absolute right-0 z-50 mt-3 w-[min(280px,calc(100vw-2.5rem))] rounded-[20px] border border-white/15 bg-black/95 p-4 shadow-lg backdrop-blur-sm">
-                                <ul className="flex flex-col gap-3 text-base">
-                                    {data.menu.map((item, i) => (
-                                        <li key={`${item.link}-${i}`}>
-                                            <Link
-                                                href={item.link}
-                                                className="block transition-colors hover:text-white/70"
-                                                onClick={(e) => handleNavClick(e, item.link)}
-                                            >
-                                                {item.label}
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    getLenis()?.stop();
 
-                                <div className="mt-4 border-t border-white/15 pt-4">
-                                    <p className="mb-2 text-xs uppercase tracking-wide text-white/50">
-                                        Филиалы
-                                    </p>
-                                    <div className="flex flex-col gap-2">
-                                        {mockBranches.map((branch) => (
-                                            <a
-                                                key={branch.id}
-                                                href={`tel: ${String(branch.phone || '').replace(/\D/g, '')}`}
-                                                className="rounded-xl border border-white/10 px-3 py-2.5 transition hover:bg-white/5"
-                                                onClick={closeMenu}
-                                            >
-                                                <span className="block text-sm font-medium text-foreground-fixed">
-                                                    {branch.shortName}
-                                                </span>
-                                                <span className="mt-0.5 block text-xs text-white/60">
-                                                    {branch.phone}
-                                                </span>
-                                            </a>
-                                        ))}
-                                        {mockBranches.map((branch) => (
-                                            <a
-                                                key={`${branch.id}-messenger`}
-                                                href={branch.messenger.url}
-                                                className="flex items-center gap-2.5 rounded-xl border border-white/10 px-3 py-2.5 transition hover:bg-white/5"
-                                                onClick={closeMenu}
-                                            >
-                                                {mediaUrl(branch.messenger?.logo) && (
-                                                <Image
-                                                    src={mediaUrl(branch.messenger.logo)}
-                                                    alt={mediaAlt(branch.messenger.logo, branch.messenger.alt)}
-                                                    width={60}
-                                                    height={60}
-                                                    className="size-[24px]"
-                                                />
-                                                )}
-                                                <span className="text-sm text-foreground-fixed">
-                                                    {branch.shortName}
-                                                </span>
-                                            </a>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                </div>
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      getLenis()?.start();
+    };
+  }, [menuOpen]);
+
+  const closeMenus = () => {
+    setMenuOpen(false);
+    setBranchesOpen(false);
+  };
+
+  const handleNavClick = (event, href) => {
+    const id = getHashId(href);
+    if (!id) {
+      closeMenus();
+      return;
+    }
+
+    if (pathname === "/") {
+      event.preventDefault();
+      const waitForAddressPanel = branchesOpen;
+      window.history.pushState(null, "", `/#${id}`);
+      closeMenus();
+
+      if (waitForAddressPanel) {
+        if (pendingScrollRef.current !== null) {
+          window.clearTimeout(pendingScrollRef.current);
+        }
+        pendingScrollRef.current = window.setTimeout(() => {
+          pendingScrollRef.current = null;
+          scrollToSection(id);
+        }, 550);
+      } else if (menuOpen) {
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => scrollToSection(id));
+        });
+      } else {
+        scrollToSection(id);
+      }
+      return;
+    }
+    closeMenus();
+  };
+
+  const renderMenuLinks = (className = "") => (
+    <ul className={className}>
+      {data.menu.map((item, index) => (
+        <li key={`${item.link}-${index}`}>
+          <Link
+            href={item.link}
+            className="transition-colors hover:text-white/65"
+            onClick={(event) => handleNavClick(event, item.link)}
+          >
+            {item.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+
+  const renderSocials = (className = "") => (
+    <div className={className}>
+      {data.socials.map((social, index) => {
+        const logo = social.logoDark || social.logo;
+        if (!mediaUrl(logo)) return null;
+        return (
+          <a
+            key={`${social.name}-${index}`}
+            href={social.url}
+            aria-label={social.alt || social.name}
+            className="flex size-6 items-center justify-center transition hover:opacity-60"
+          >
+            <Image
+              src={mediaUrl(logo)}
+              alt=""
+              width={24}
+              height={24}
+              className="size-6 object-contain"
+            />
+          </a>
+        );
+      })}
+    </div>
+  );
+
+  const addressButton = (mobile = false) => (
+    <button
+      type="button"
+      onClick={() => setBranchesOpen((open) => !open)}
+      aria-expanded={branchesOpen}
+      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-white/55 transition hover:bg-white/10 ${
+        mobile ? "size-9 border-0" : "px-5 py-2 text-sm"
+      }`}
+    >
+      {!mobile && <span>Наши адреса</span>}
+      <MenuToggleIcon open={branchesOpen} />
+    </button>
+  );
+
+  return (
+    <div ref={branchesRef} className="relative text-foreground-fixed">
+      <nav aria-label="Основная навигация">
+        <Container className="py-4 md:py-3 lg:py-2">
+          <div className="flex items-center justify-between lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-7">
+            <Link href="/" className="shrink-0">
+              <Image
+                src={mediaUrl(data.logo)}
+                alt={mediaAlt(data.logo)}
+                width={343}
+                height={122}
+                loading="eager"
+                className="h-auto w-24 md:w-36 lg:w-60"
+              />
+            </Link>
+
+            <div className="hidden items-center justify-center lg:flex">
+              {renderMenuLinks(
+                "flex items-center gap-5 whitespace-nowrap text-[13px] xl:gap-7 xl:text-base",
+              )}
             </div>
 
-            {/* Logo + menu: tablet + desktop (hidden on mobile) */}
-            <div className={`hidden items-center md:flex ${collapsed || !isHome ? 'lg:gap-6 xl:gap-7 ' : ''}`}>
-                {/* Desktop collapsed logo */}
-                <Link
-                    href="/"
-                    className={`hidden overflow-hidden transition-all duration-500 ease-out lg:block ${
-                        collapsed || !isHome
-                            ? 'max-w-32 opacity-100 scale-100'
-                            : 'pointer-events-none max-w-0 opacity-0 scale-95'
-                    }`}
-                    tabIndex={collapsed || !isHome ? undefined : -1}
-                    aria-hidden={!(collapsed || !isHome)}
+            <div className="flex items-center gap-4 md:gap-6 lg:gap-5">
+              {renderSocials("flex items-center gap-3")}
+
+              <div className="relative hidden md:block">{addressButton()}</div>
+
+              <div className="relative md:hidden" ref={menuRef}>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen((open) => !open)}
+                  aria-expanded={menuOpen}
+                  aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}
+                  className="flex size-9 cursor-pointer items-center justify-center"
                 >
-                    <Image
-                        src={mediaUrl(data.logo)}
-                        alt={mediaAlt(data.logo)}
-                        width={343}
-                        height={122}
-                        loading="eager"
-                        className="h-auto w-32 max-w-none"
-                    />
-                </Link>
-
-                <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-foreground-fixed sm:gap-x-5 lg:gap-6 xl:gap-7 lg:text-base xl:text-lg">
-                    {data.menu.map((item, i) => (
-                        <li key={`${item.link}-${i}`}>
-                            <Link
-                                href={item.link}
-                                className="transition-colors hover:text-white/70"
-                                onClick={(e) => handleNavClick(e, item.link)}
+                  <MenuToggleIcon open={menuOpen} />
+                </button>
+                {isClient &&
+                  typeof document !== "undefined" &&
+                  createPortal(
+                    <div
+                      ref={menuPanelRef}
+                      data-lenis-prevent
+                      aria-hidden={!menuOpen}
+                      inert={!menuOpen}
+                      style={{
+                        transform: menuOpen ? "translateY(0)" : "translateY(-100%)",
+                      }}
+                      className={`fixed inset-x-0 bottom-0 top-[var(--header-offset,4rem)] z-[99] overflow-y-auto overscroll-contain bg-black p-4 text-sm text-foreground-fixed transition-[transform,opacity] duration-300 ease-in-out md:hidden ${
+                        menuOpen
+                          ? "opacity-100"
+                          : "pointer-events-none opacity-0"
+                      }`}
+                    >
+                      {renderMenuLinks("flex flex-col gap-3")}
+                      <section className="mt-4 border-t border-white/15 pt-3">
+                        <BranchInfoRow
+                          compact
+                          workHours={
+                            branches[0]?.workHours || "Ежедневно с 9:00 до 20:00"
+                          }
+                        />
+                        <h2 className="my-2 text-xs uppercase tracking-wide text-white/45">
+                          Наши адреса
+                        </h2>
+                        <div className="flex flex-col gap-3">
+                          {branches.map((branch) => (
+                            <article
+                              key={branch.id}
+                              className="rounded-xl border border-white/15 p-3"
                             >
-                                {item.label}
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
+                              <a
+                                href={`tel:${String(branch.phone || "").replace(/\D/g, "")}`}
+                                className="block"
+                                onClick={closeMenus}
+                              >
+                                <span className="block leading-5">
+                                  <BranchAddress branch={branch} />
+                                </span>
+                                <span className="mt-1 inline-flex items-center gap-2">
+                                  <Icon
+                                    name="phone-filled"
+                                    className="size-4"
+                                    aria-hidden
+                                  />
+                                  {branch.phone}
+                                </span>
+                              </a>
+                              <div className="mt-1">
+                                <BranchSocialLinks
+                                  branch={branch}
+                                  onClick={closeMenus}
+                                />
+                              </div>
+                            </article>
+                          ))}
+                        </div>
+                      </section>
+                    </div>,
+                    document.body,
+                  )}
+              </div>
             </div>
+          </div>
 
-            {/* Desktop messengers + socials */}
-            <div className="hidden items-center justify-center lg:gap-[90] lg:flex">
-                <div className="flex items-center gap-4">
-                    {mockBranches.map((branch) => (
-                        <a
-                            key={branch.id}
-                            href={branch.messenger.url}
-                            className="flex items-center gap-2.5 transition hover:opacity-60"
-                        >
-                            {mediaUrl(branch.messenger?.logo) && (
-                            <Image
-                                src={mediaUrl(branch.messenger.logo)}
-                                alt={mediaAlt(branch.messenger.logo, branch.messenger.alt)}
-                                width={60}
-                                height={60}
-                                className="size-[30px]"
-                            />
-                            )}
-                            <span className="relative before:absolute before:bottom-[3] before:h-[1] before:w-full before:bg-foreground-fixed lg:text-base xl:text-lg">
-                                {branch.shortName}
-                            </span>
-                        </a>
-                    ))}
-                </div>
+          <div className="mt-3 hidden items-center justify-between md:flex lg:hidden">
+            {renderMenuLinks(
+              "flex flex-wrap items-center gap-x-6 gap-y-2 text-sm",
+            )}
+          </div>
+        </Container>
+      </nav>
 
-                <div className="flex items-center gap-4">
-                    {data.socials.map((social, i) => (
-                        <a
-                            key={`${social.name}-${i}`}
-                            href={social.url}
-                            className="transition hover:opacity-60"
-                        >
-                            {mediaUrl(social.logoDark || social.logo) && (
-                            <Image
-                                src={mediaUrl(social.logoDark || social.logo)}
-                                alt={mediaAlt(social.logoDark || social.logo, social.alt)}
-                                width={60}
-                                height={60}
-                                className="size-[30px]"
-                            />
-                            )}
-                        </a>
-                    ))}
+      <div
+        aria-hidden={!branchesOpen}
+        inert={!branchesOpen}
+        className={`hidden overflow-hidden transition-[max-height,opacity,visibility] duration-500 ease-in-out md:block ${
+          branchesOpen
+            ? "visible max-h-[420px] opacity-100"
+            : "invisible max-h-0 opacity-0"
+        }`}
+      >
+        <Container className="pb-[15] pt-4 lg:pb-[15] lg:pt-0 py-0">
+          <BranchInfoRow
+            workHours={branches[0]?.workHours || "Ежедневно с 9:00 до 20:00"}
+          />
+        </Container>
+        <div className="w-full border-t border-white/15" aria-hidden />
+        <Container className="py-5 lg:pt-2 lg:pb-4">
+          <div className="hidden grid-cols-3 gap-5 pt-2 lg:grid">
+            {branches.map((branch) => (
+              <BranchCard
+                key={branch.id}
+                branch={branch}
+                onClick={closeMenus}
+              />
+            ))}
+          </div>
+          <div className="lg:hidden">
+            {branches.map((branch) => (
+              <div
+                key={branch.id}
+                className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] items-center gap-4 py-2.5 first:pt-0 last:pb-0"
+              >
+                <div className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-sm leading-5">
+                  <BranchAddress
+                    branch={branch}
+                    className="whitespace-nowrap"
+                  />
                 </div>
-            </div>
-        </nav>
-    );
+                <a
+                  href={`tel:${String(branch.phone || "").replace(/\D/g, "")}`}
+                  className="inline-flex items-center gap-2 whitespace-nowrap text-sm"
+                  onClick={closeMenus}
+                >
+                  <Icon
+                    name="phone-filled"
+                    className="size-4 shrink-0"
+                    aria-hidden
+                  />
+                  {branch.phone}
+                </a>
+                <BranchSocialLinks
+                  branch={branch}
+                  onClick={closeMenus}
+                  compact
+                />
+              </div>
+            ))}
+          </div>
+        </Container>
+      </div>
+    </div>
+  );
 }

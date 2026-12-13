@@ -47,6 +47,7 @@ export default function ScrollReveal({
                 ease: 'power2.out',
                 delay,
                 stagger: stagger ? {each: staggerEach, from: 'start'} : 0,
+                clearProps: 'transform',
                 scrollTrigger: {
                     trigger: el,
                     start,

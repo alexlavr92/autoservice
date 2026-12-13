@@ -278,6 +278,7 @@ if ( $news_page_id ) {
 $markers = array(
 	'maya'       => array( 'x' => 53, 'y' => 58, 'fallback' => 52 ),
 	'dorozhnaya' => array( 'x' => 45, 'y' => 27, 'fallback' => 48 ),
+	'borodinskaya' => array( 'x' => 62, 'y' => 93, 'fallback' => 0 ),
 );
 foreach ( $markers as $slug => $marker ) {
 	$id = as_post_id_by_slug( 'branch', $slug );
@@ -291,6 +292,20 @@ foreach ( $markers as $slug => $marker ) {
 	update_field( 'marker_x', $marker['x'], $id );
 	update_field( 'marker_y', $marker['y'], $id );
 	echo "BRANCH {$slug} {$id} marker={$marker['x']},{$marker['y']}\n";
+}
+
+$emails = array(
+	'maya'         => 'avtoremont-kuban@yandex.ru',
+	'dorozhnaya'   => 'AutoServisKrd@yandex.ru',
+	'borodinskaya' => 'remont-krd-tc@yandex.ru',
+);
+foreach ( $emails as $slug => $email ) {
+	$id = as_post_id_by_slug( 'branch', $slug );
+	if ( ! $id ) {
+		continue;
+	}
+	update_field( 'email', $email, $id );
+	echo "BRANCH {$slug} {$id} email={$email}\n";
 }
 
 echo "DONE NEWS+MARKERS\n";

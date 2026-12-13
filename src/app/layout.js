@@ -5,6 +5,7 @@ import Footer from '@/components/layout/footer/Footer';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import LenisProvider from '@/components/LenisProvider';
 import CallModal from "@/components/modals/CallModal";
+import BranchContactModal from '@/components/modals/BranchContactModal';
 import ServiceModal from "@/components/modals/ServiceModal";
 import SpecialOfferModal from "@/components/modals/SpecialOfferModal";
 import LegalModal from "@/components/modals/LegalModal";
@@ -56,6 +57,7 @@ export default async function RootLayout({ children }) {
                             {children}
                             <Footer />
                             <CallModal />
+                            <BranchContactModal />
                             <ServiceModal />
                             <SpecialOfferModal />
                             <LegalModal />

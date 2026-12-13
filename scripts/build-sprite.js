@@ -26,8 +26,12 @@ const spriter = new SVGSpriter({
 });
 
 const sourceDir = path.join(__dirname, '../src/assets/icons-source');
-fs.readdirSync(sourceDir).forEach((file) => {
-    const filePath = path.join(sourceDir, file);
+const sourceFiles = fs.readdirSync(sourceDir).map((file) => path.join(sourceDir, file));
+const additionalIcons = ['clock.svg', 'map.svg'].map((file) =>
+    path.join(__dirname, '../public/icons', file),
+);
+
+[...sourceFiles, ...additionalIcons].forEach((filePath) => {
     spriter.add(filePath, null, fs.readFileSync(filePath, 'utf-8'));
 });
 

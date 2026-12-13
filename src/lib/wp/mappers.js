@@ -71,15 +71,6 @@ function isoDate(value) {
     return parsed.toISOString().slice(0, 10);
 }
 
-function toMessenger(branch) {
-    return {
-        name: branch.shortName,
-        url: branch.messenger?.url || '',
-        logo: branch.messenger?.logo,
-        alt: branch.messenger?.alt || branch.shortName,
-    };
-}
-
 function branchFormOptions(branches, {includeAny = false, anyLabel = 'Не имеет значения'} = {}) {
     const options = branches.map((branch) => ({
         value: branch.slug,
@@ -137,7 +128,18 @@ function namePhoneCarFields(group, brands, otherLabel) {
 
 export function mapBranch(node) {
     const f = node.branchFields || {};
+    const socials = node.branchSocialsFields || {};
+    const contacts = node.branchContactFields || {};
     const logo = mapMedia(f.messengerLogo);
+    const markerX = f.markerX;
+    const markerY = f.markerY;
+    const hasMarker =
+        markerX !== null &&
+        markerX !== undefined &&
+        String(markerX).trim() !== '' &&
+        markerY !== null &&
+        markerY !== undefined &&
+        String(markerY).trim() !== '';
     return {
         id: node.databaseId,
         slug: node.slug,
@@ -148,13 +150,18 @@ export function mapBranch(node) {
         workHours: f.workHours || '',
         address: f.address || '',
         phone: f.phone || '',
+        email: contacts.email || '',
         panoramaUrl: f.panoramaUrl || '',
         mapUrl: f.mapUrl || '',
-        marker: {x: num(f.markerX), y: num(f.markerY)},
+        marker: hasMarker ? {x: num(markerX), y: num(markerY)} : null,
         messenger: {
             url: f.messengerUrl || '',
             logo,
             alt: logo?.alt || 'Max',
+        },
+        socials: {
+            telegram: socials.telegramUrl || '',
+            whatsapp: socials.whatsappUrl || '',
         },
         footerLogo: mapMedia(f.footerLogo),
         footerLogoDark: mapMedia(f.footerLogoDark),
@@ -689,7 +696,6 @@ function mapSection(type, layout, ctx) {
             mark: layout.mark || '',
             title: layout.title || '',
             cta: {label: layout.cta?.label || ''},
-            messengers: branches.map(toMessenger),
             items: (layout.items || []).map((item, i) => ({
                 id: i + 1,
                 question: item.question || '',
@@ -753,6 +759,16 @@ const SECTION_SETTING_KEYS = {
     feedback: 'feedbackSectionFields',
 };
 
+function sortBranches(branches) {
+    const priority = ['dorozhnaya', 'maya', 'borodinskaya'];
+    return [...branches].sort((a, b) => {
+        const aIndex = priority.indexOf(a.slug);
+        const bIndex = priority.indexOf(b.slug);
+        return (aIndex === -1 ? priority.length : aIndex) -
+            (bIndex === -1 ? priority.length : bIndex);
+    });
+}
+
 export function mapWpPayload(raw) {
     const settings = raw.siteSettings || {};
     const branchNodes = raw.branches?.nodes || [];
@@ -765,7 +781,7 @@ export function mapWpPayload(raw) {
         logo: mapMedia(row.logo),
         logoDark: mapMedia(row.logoDark),
     }));
-    const branches = branchNodes.map(mapBranch);
+    const branches = sortBranches(branchNodes.map(mapBranch));
     const site = mapSite(raw, branches);
     const forms = mapForms(raw, site, brands, branches);
     const services = (raw.services?.nodes || []).map(mapServiceRecord);

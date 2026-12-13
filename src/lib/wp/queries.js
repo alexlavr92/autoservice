@@ -323,6 +323,13 @@ export const SITE_QUERY = `
           footerLogoDark { ${MEDIA_EDGE} }
           messengerLogo { ${MEDIA_EDGE} }
         }
+        branchSocialsFields {
+          telegramUrl
+          whatsappUrl
+        }
+        branchContactFields {
+          email
+        }
       }
     }
     services(first: 50) {
