@@ -95,9 +95,9 @@ export default function MapConnectors({ branches, embedded = false }) {
   useLayoutEffect(() => {
     const overlay = overlayRef.current;
     if (!overlay) return undefined;
+    const root = overlay.parentElement;
 
     const measure = () => {
-      const root = overlay.parentElement;
       const next = {
         left: hasMarker(left?.marker)
           ? addressConnector(
@@ -146,9 +146,11 @@ export default function MapConnectors({ branches, embedded = false }) {
 
     const observer = new ResizeObserver(measure);
     observer.observe(overlay);
-    if (overlay.parentElement) observer.observe(overlay.parentElement);
+    if (root) {
+      observer.observe(root);
+      root.addEventListener("scrollreveal:complete", measure);
+    }
 
-    const root = overlay.parentElement;
     ["left", "right", "bottom", "center-2"].forEach((side) => {
       const card = root?.querySelector(`[data-branch-card="${side}"]`);
       if (card) observer.observe(card);
@@ -166,6 +168,7 @@ export default function MapConnectors({ branches, embedded = false }) {
     return () => {
       cancelled = true;
       observer.disconnect();
+      root?.removeEventListener("scrollreveal:complete", measure);
       mq.removeEventListener("change", measure);
       window.removeEventListener("resize", measure);
     };

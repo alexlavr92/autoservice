@@ -48,6 +48,9 @@ export default function ScrollReveal({
                 delay,
                 stagger: stagger ? {each: staggerEach, from: 'start'} : 0,
                 clearProps: 'transform',
+                onComplete: () => {
+                    el.dispatchEvent(new Event('scrollreveal:complete', {bubbles: true}));
+                },
                 scrollTrigger: {
                     trigger: el,
                     start,
