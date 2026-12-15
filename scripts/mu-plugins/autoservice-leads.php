@@ -561,7 +561,7 @@ function autoservice_leads_type_label( $type ) {
 	$labels = array(
 		'contact'    => 'Форма обратной связи',
 		'quick'      => 'Быстрая заявка',
-		'commercial' => 'Коммерческое предложение',
+		'commercial' => 'Коммерческий транспорт',
 		'feedback'   => 'Фидбек',
 	);
 

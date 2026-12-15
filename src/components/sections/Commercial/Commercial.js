@@ -3,10 +3,12 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Icon from "@/components/icons/Icon";
 import Button from "@/components/ui/Button";
 import PhoneInput, { getCleanPhone } from "@/components/ui/PhoneInput";
 import Select from "@/components/ui/Select";
 import FieldError from "@/components/ui/FieldError";
+import LegalLink from "@/components/ui/LegalLink";
 import SectionTitle from "@/components/ui/SectionTitle";
 import { Container } from "@/components/Container";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -27,6 +29,7 @@ export default function Commercial({ data }) {
     const [name, setName] = useState("");
     const [phoneDigits, setPhoneDigits] = useState("");
     const [carBrand, setCarBrand] = useState("");
+    const [consent, setConsent] = useState(false);
     const [errors, setErrors] = useState({});
     const [successNotice, setSuccessNotice] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -63,7 +66,7 @@ export default function Commercial({ data }) {
         e.preventDefault();
         if (isSubmitting) return;
 
-        const validationErrors = collectFormErrors(form.errors, { name, phoneDigits, carBrand });
+        const validationErrors = collectFormErrors(form.errors, { name, phoneDigits, carBrand, consent });
         setErrors(validationErrors);
 
         if (Object.keys(validationErrors).length > 0) {
@@ -86,6 +89,7 @@ export default function Commercial({ data }) {
             setName("");
             setPhoneDigits("");
             setCarBrand("");
+            setConsent(false);
         } catch {
             setErrors((prev) => ({ ...prev, submit: SUBMIT_ERROR_MESSAGE }));
         } finally {
@@ -196,12 +200,51 @@ export default function Commercial({ data }) {
                     >
                         <HoneypotField />
                         <InvisibleCaptcha id={captchaContainerId} />
-                        <div className="flex flex-col lg:flex-row lg:items-end lg:gap-7">
-                            <div className={'flex flex-col gap-5 min-w-0 flex-1 lg:flex-row lg:items-end lg:gap-6'}>
+                        <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-end lg:gap-x-7 lg:gap-y-8">
+                            <div className="order-1 flex flex-col gap-5 min-w-0 flex-1 lg:flex-row lg:items-end lg:gap-6">
                                 {form.fields.map(renderField)}
                             </div>
-                            <div className="relative w-full lg:w-auto shrink-0">
-                                <Button type="submit" disabled={isSubmitting} className="shrink-0 py-4 lg:ml-auto md:max-w-[213] mx-auto lg:mx-0 lg:max-w-none min-w-0 px-10 w-full mt-6 lg:mt-0 lg:w-auto lg:min-w-[200] xl:min-w-[260]">
+                            {form.consent && (
+                                <div className="relative order-2 mt-6 w-full lg:order-3 lg:mt-0 lg:basis-full">
+                                    <label className="flex cursor-pointer items-center justify-start gap-2.5 font-helvetica text-sm text-foreground-fixed md:text-base">
+                                        <span
+                                            className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border p-1 transition-colors md:size-7 ${errors.consent
+                                                ? "border-primary"
+                                                : consent
+                                                    ? "border-primary bg-primary"
+                                                    : "border-white/40"
+                                                }`}
+                                        >
+                                            {consent && (
+                                                <Icon name="square" className="size-5 md:size-6" />
+                                            )}
+                                        </span>
+                                        <input
+                                            type="checkbox"
+                                            checked={consent}
+                                            onChange={(e) => {
+                                                setConsent(e.target.checked);
+                                                clearError("consent");
+                                            }}
+                                            className="sr-only"
+                                        />
+                                        <span>
+                                            <span className="inline">{form.consent.label} </span>
+                                            <LegalLink
+                                                slug={form.consent.slug}
+                                                className="border-b border-foreground-fixed pb-px hover:text-primary"
+                                            >
+                                                {form.consent.linkText}
+                                            </LegalLink>
+                                        </span>
+                                    </label>
+                                    <FieldError className="absolute left-0 top-full mt-1.5 whitespace-nowrap">
+                                        {errors.consent}
+                                    </FieldError>
+                                </div>
+                            )}
+                            <div className="relative order-3 mt-6 w-full shrink-0 lg:order-2 lg:mt-0 lg:w-auto">
+                                <Button type="submit" disabled={isSubmitting} className="mx-auto mt-0 w-full min-w-0 shrink-0 px-10 py-4 md:max-w-[213] lg:mx-0 lg:ml-auto lg:w-auto lg:min-w-[200] lg:max-w-none xl:min-w-[260]">
                                     {form.submitLabel}
                                 </Button>
                                 <FieldError className="absolute left-0 top-full mt-1.5">

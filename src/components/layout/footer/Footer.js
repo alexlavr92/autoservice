@@ -118,9 +118,18 @@ export default function Footer({ data }) {
           <CityAndHours branch={branches[0]} />
         </div>
 
-        <div className="hidden lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
-          {branches.map((branch) => (
-            <div key={branch.id ?? branch.slug} className="min-w-0">
+        <div className="hidden lg:grid lg:grid-cols-3">
+          {branches.map((branch, index) => (
+            <div
+              key={branch.id ?? branch.slug}
+              className={
+                index === 0
+                  ? "justify-self-start"
+                  : index === branches.length - 1
+                    ? "justify-self-end"
+                    : "justify-self-center"
+              }
+            >
               <BranchAddressRow branch={branch} />
             </div>
           ))}

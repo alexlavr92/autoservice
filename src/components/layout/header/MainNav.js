@@ -78,9 +78,11 @@ function BranchInfoRow({ workHours, compact = false }) {
   );
 }
 
-function BranchCard({ branch, onClick }) {
+function BranchCard({ branch, onClick, className = "" }) {
   return (
-    <div className="flex min-w-0 items-center gap-4 whitespace-nowrap text-sm font-medium">
+    <div
+      className={`flex min-w-0 items-center gap-4 whitespace-nowrap text-sm font-medium ${className}`}
+    >
       <span className="min-w-0">
         <BranchAddress branch={branch} className="whitespace-nowrap" />
       </span>
@@ -316,7 +318,9 @@ export default function MainNav({ data }) {
                       aria-hidden={!menuOpen}
                       inert={!menuOpen}
                       style={{
-                        transform: menuOpen ? "translateY(0)" : "translateY(-100%)",
+                        transform: menuOpen
+                          ? "translateY(0)"
+                          : "translateY(-100%)",
                       }}
                       className={`fixed inset-x-0 bottom-0 top-[var(--header-offset,4rem)] z-[99] overflow-y-auto overscroll-contain bg-black p-4 text-sm text-foreground-fixed transition-[transform,opacity] duration-300 ease-in-out md:hidden ${
                         menuOpen
@@ -329,7 +333,8 @@ export default function MainNav({ data }) {
                         <BranchInfoRow
                           compact
                           workHours={
-                            branches[0]?.workHours || "Ежедневно с 9:00 до 20:00"
+                            branches[0]?.workHours ||
+                            "Ежедневно с 9:00 до 20:00"
                           }
                         />
                         <h2 className="my-2 text-xs uppercase tracking-wide text-white/45">
@@ -399,12 +404,19 @@ export default function MainNav({ data }) {
         </Container>
         <div className="w-full border-t border-white/15" aria-hidden />
         <Container className="py-5 lg:pt-2 lg:pb-4">
-          <div className="hidden grid-cols-3 gap-5 pt-2 lg:grid">
-            {branches.map((branch) => (
+          <div className="hidden pt-2 lg:grid lg:grid-cols-3">
+            {branches.map((branch, index) => (
               <BranchCard
                 key={branch.id}
                 branch={branch}
                 onClick={closeMenus}
+                className={
+                  index === 0
+                    ? "justify-self-start"
+                    : index === branches.length - 1
+                      ? "justify-self-end"
+                      : "justify-self-center"
+                }
               />
             ))}
           </div>
