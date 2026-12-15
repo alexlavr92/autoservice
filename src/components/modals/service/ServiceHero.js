@@ -8,11 +8,12 @@ import Button from '@/components/ui/Button';
 import PhoneInput, { getCleanPhone } from '@/components/ui/PhoneInput';
 import Icon from '@/components/icons/Icon';
 import LegalLink from '@/components/ui/LegalLink';
+import FormPendingOverlay from '@/components/ui/FormPendingOverlay';
 import FormSuccessOverlay from '@/components/ui/FormSuccessOverlay';
 import HoneypotField from '@/components/ui/HoneypotField';
 import { mediaAlt, mediaUrl } from '@/lib/media';
 import { collectFormErrors } from '@/lib/formValidation';
-import { honeypotValue, submitLead, SUBMIT_ERROR_MESSAGE } from '@/lib/submitLead';
+import { honeypotValue, leadSuccessNotice, submitLead, SUBMIT_ERROR_MESSAGE } from '@/lib/submitLead';
 import { InvisibleCaptcha, useInvisibleCaptcha } from '@/lib/useInvisibleCaptcha';
 
 export default function ServiceHero({ data }) {
@@ -23,7 +24,7 @@ export default function ServiceHero({ data }) {
     const [carBrand, setCarBrand] = useState('');
     const [consent, setConsent] = useState(false);
     const [errors, setErrors] = useState({});
-    const [submitted, setSubmitted] = useState(false);
+    const [successNotice, setSuccessNotice] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const { captchaContainerId, executeCaptcha } = useInvisibleCaptcha();
 
@@ -56,8 +57,8 @@ export default function ServiceHero({ data }) {
         setIsSubmitting(true);
         try {
             payload.captchaToken = await executeCaptcha();
-            await submitLead(payload);
-            setSubmitted(true);
+            const result = await submitLead(payload);
+            setSuccessNotice(leadSuccessNotice(result, quickForm.successMessage));
             setName('');
             setPhoneDigits('');
             setCarBrand('');
@@ -217,10 +218,12 @@ export default function ServiceHero({ data }) {
                         </div>
                     </div>
                 </form>
+                <FormPendingOverlay open={isSubmitting} />
                 <FormSuccessOverlay
-                    open={submitted}
-                    onClose={() => setSubmitted(false)}
-                    message={quickForm.successMessage}
+                    open={successNotice != null}
+                    onClose={() => setSuccessNotice(null)}
+                    message={successNotice?.message}
+                    warning={successNotice?.warning}
                 />
             </div>
         </div>

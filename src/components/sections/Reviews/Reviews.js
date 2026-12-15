@@ -1,7 +1,7 @@
 // components/sections/ReviewsSection.js
 "use client";
 
-import {useState, useMemo} from "react";
+import {useEffect, useState, useMemo} from "react";
 import {motion, AnimatePresence, useReducedMotion} from "framer-motion";
 import Image from "next/image";
 import Icon from "@/components/icons/Icon";
@@ -23,7 +23,13 @@ export default function Reviews({data}) {
     const [activeBranch, setActiveBranch] = useState(mockBranches[0]?.id);
     const [activePlatform, setActivePlatform] = useState(platforms[0]?.id);
     const isMobileOrTablet = useMediaQuery('(max-width: 1279px)');
-    const reduceMotion = useReducedMotion();
+    const prefersReducedMotion = useReducedMotion();
+    // The media query is unknown during SSR, so the first paint must match the server.
+    const [reduceMotion, setReduceMotion] = useState(false);
+
+    useEffect(() => {
+        setReduceMotion(Boolean(prefersReducedMotion));
+    }, [prefersReducedMotion]);
 
     const matched = useMemo(
         () =>

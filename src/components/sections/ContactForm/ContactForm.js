@@ -14,6 +14,7 @@ import { Container } from "@/components/Container";
 import SectionTitle from "@/components/ui/SectionTitle";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import ScrollReveal from "@/components/ui/ScrollReveal";
+import FormPendingOverlay from "@/components/ui/FormPendingOverlay";
 import FormSuccessOverlay from "@/components/ui/FormSuccessOverlay";
 import HoneypotField from "@/components/ui/HoneypotField";
 import { mediaAlt, mediaUrl } from "@/lib/media";
@@ -22,6 +23,7 @@ import { collectFormErrors } from "@/lib/formValidation";
 import {
     formOptionLabel,
     honeypotValue,
+    leadSuccessNotice,
     resolveBranchLeadFields,
     submitLead,
     SUBMIT_ERROR_MESSAGE,
@@ -60,7 +62,7 @@ export default function ContactForm({ data }) {
     const [extraValues, setExtraValues] = useState({});
     const [extraOpen, setExtraOpen] = useState(false);
     const [errors, setErrors] = useState({});
-    const [submitted, setSubmitted] = useState(false);
+    const [successNotice, setSuccessNotice] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const { captchaContainerId, executeCaptcha } = useInvisibleCaptcha();
 
@@ -151,8 +153,8 @@ export default function ContactForm({ data }) {
         setIsSubmitting(true);
         try {
             payload.captchaToken = await executeCaptcha();
-            await submitLead(payload);
-            setSubmitted(true);
+            const result = await submitLead(payload);
+            setSuccessNotice(leadSuccessNotice(result, form.successMessage));
             setName("");
             setPhoneDigits("");
             setCarBrand("");
@@ -507,10 +509,12 @@ export default function ContactForm({ data }) {
                             </div>
                         </div>
 
+                        <FormPendingOverlay open={isSubmitting} />
                         <FormSuccessOverlay
-                            open={submitted}
-                            onClose={() => setSubmitted(false)}
-                            message={form.successMessage}
+                            open={successNotice != null}
+                            onClose={() => setSuccessNotice(null)}
+                            message={successNotice?.message}
+                            warning={successNotice?.warning}
                         />
                     </form>
                 </ScrollReveal>

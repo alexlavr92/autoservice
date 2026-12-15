@@ -11,12 +11,13 @@ import SectionTitle from "@/components/ui/SectionTitle";
 import { Container } from "@/components/Container";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import ScrollReveal from "@/components/ui/ScrollReveal";
+import FormPendingOverlay from "@/components/ui/FormPendingOverlay";
 import FormSuccessOverlay from "@/components/ui/FormSuccessOverlay";
 import HoneypotField from "@/components/ui/HoneypotField";
 import { useModalStore } from "../../../../public/store/useModalStore";
 import { mediaAlt, mediaUrl } from "@/lib/media";
 import { collectFormErrors } from "@/lib/formValidation";
-import { honeypotValue, submitLead, SUBMIT_ERROR_MESSAGE } from "@/lib/submitLead";
+import { honeypotValue, leadSuccessNotice, submitLead, SUBMIT_ERROR_MESSAGE } from "@/lib/submitLead";
 import { InvisibleCaptcha, useInvisibleCaptcha } from "@/lib/useInvisibleCaptcha";
 
 export default function Commercial({ data }) {
@@ -27,7 +28,7 @@ export default function Commercial({ data }) {
     const [phoneDigits, setPhoneDigits] = useState("");
     const [carBrand, setCarBrand] = useState("");
     const [errors, setErrors] = useState({});
-    const [submitted, setSubmitted] = useState(false);
+    const [successNotice, setSuccessNotice] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const { captchaContainerId, executeCaptcha } = useInvisibleCaptcha();
 
@@ -80,8 +81,8 @@ export default function Commercial({ data }) {
         setIsSubmitting(true);
         try {
             payload.captchaToken = await executeCaptcha();
-            await submitLead(payload);
-            setSubmitted(true);
+            const result = await submitLead(payload);
+            setSuccessNotice(leadSuccessNotice(result, form.successMessage));
             setName("");
             setPhoneDigits("");
             setCarBrand("");
@@ -208,10 +209,12 @@ export default function Commercial({ data }) {
                                 </FieldError>
                             </div>
                         </div>
+                        <FormPendingOverlay open={isSubmitting} />
                         <FormSuccessOverlay
-                            open={submitted}
-                            onClose={() => setSubmitted(false)}
-                            message={form.successMessage}
+                            open={successNotice != null}
+                            onClose={() => setSuccessNotice(null)}
+                            message={successNotice?.message}
+                            warning={successNotice?.warning}
                             cardClassName="py-4 md:py-6"
                         />
                     </form>

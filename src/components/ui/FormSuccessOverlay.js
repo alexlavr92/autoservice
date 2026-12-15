@@ -7,26 +7,30 @@ import Icon from "@/components/icons/Icon";
 const DEFAULT_MESSAGE = "Данные успешно отправлены.\nНаш менеджер свяжется с вами\nв ближайшее время";
 const DEFAULT_DURATION = 4500;
 
+const WARNING_DURATION = 6500;
+
 export default function FormSuccessOverlay({
     open,
     onClose,
     message = DEFAULT_MESSAGE,
+    warning = "",
     duration = DEFAULT_DURATION,
     cardClassName,
 }) {
     const reduceMotion = useReducedMotion();
     const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
+    const visibleFor = warning ? Math.max(duration, WARNING_DURATION) : duration;
 
     useEffect(() => {
         if (!open) return;
 
         const timeoutId = setTimeout(() => {
             onCloseRef.current?.();
-        }, duration);
+        }, visibleFor);
 
         return () => clearTimeout(timeoutId);
-    }, [open, duration]);
+    }, [open, visibleFor]);
 
     const fade = {duration: reduceMotion ? 0 : 0.25};
 
@@ -48,6 +52,12 @@ export default function FormSuccessOverlay({
                         <p className="font-helvetica text-sm font-bold whitespace-pre-line text-foreground md:text-base lg:text-lg">
                             {message}
                         </p>
+                        {warning ? (
+                            <p className="flex max-w-xs items-start gap-1.5 text-left font-helvetica text-xs font-medium text-primary md:max-w-sm md:text-sm">
+                                <Icon name="warning" className="mt-0.5 size-4 shrink-0" aria-hidden />
+                                <span>{warning}</span>
+                            </p>
+                        ) : null}
                     </div>
                 </motion.div>
             )}

@@ -10,12 +10,14 @@ import FieldError from "@/components/ui/FieldError";
 import LegalLink from "@/components/ui/LegalLink";
 import { Container } from "@/components/Container";
 import ScrollReveal from "@/components/ui/ScrollReveal";
+import FormPendingOverlay from "@/components/ui/FormPendingOverlay";
 import FormSuccessOverlay from "@/components/ui/FormSuccessOverlay";
 import HoneypotField from "@/components/ui/HoneypotField";
 import { useSiteData } from "@/components/SiteDataProvider";
 import { mediaAlt, mediaUrl } from "@/lib/media";
 import {
   honeypotValue,
+  leadSuccessNotice,
   resolveBranchLeadFields,
   submitLead,
   SUBMIT_ERROR_MESSAGE,
@@ -68,7 +70,7 @@ export default function Feedback({ data }) {
   const [message, setMessage] = useState("");
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState({});
-  const [submitted, setSubmitted] = useState(false);
+  const [successNotice, setSuccessNotice] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { captchaContainerId, executeCaptcha } = useInvisibleCaptcha();
 
@@ -111,8 +113,8 @@ export default function Feedback({ data }) {
     setIsSubmitting(true);
     try {
       payload.captchaToken = await executeCaptcha();
-      await submitLead(payload);
-      setSubmitted(true);
+      const result = await submitLead(payload);
+      setSuccessNotice(leadSuccessNotice(result, form.successMessage));
       setName("");
       setPhoneDigits("");
       setBranch("");
@@ -322,10 +324,12 @@ export default function Feedback({ data }) {
                 </FieldError>
               </div>
             </div>
+            <FormPendingOverlay open={isSubmitting} />
             <FormSuccessOverlay
-              open={submitted}
-              onClose={() => setSubmitted(false)}
-              message={form.successMessage}
+              open={successNotice != null}
+              onClose={() => setSuccessNotice(null)}
+              message={successNotice?.message}
+              warning={successNotice?.warning}
             />
           </form>
 

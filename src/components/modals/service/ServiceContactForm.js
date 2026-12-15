@@ -11,12 +11,14 @@ import LegalLink from "@/components/ui/LegalLink";
 import { Container } from "@/components/Container";
 import SectionTitle from "@/components/ui/SectionTitle";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import FormPendingOverlay from "@/components/ui/FormPendingOverlay";
 import FormSuccessOverlay from "@/components/ui/FormSuccessOverlay";
 import HoneypotField from "@/components/ui/HoneypotField";
 import { useSiteData } from "@/components/SiteDataProvider";
 import {
     formOptionLabel,
     honeypotValue,
+    leadSuccessNotice,
     resolveBranchLeadFields,
     submitLead,
     SUBMIT_ERROR_MESSAGE,
@@ -66,7 +68,7 @@ export default function ServiceContactForm({ data, serviceTitle }) {
     const [branch, setBranch] = useState("");
     const [consent, setConsent] = useState(false);
     const [errors, setErrors] = useState({});
-    const [submitted, setSubmitted] = useState(false);
+    const [successNotice, setSuccessNotice] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const { captchaContainerId, executeCaptcha } = useInvisibleCaptcha();
 
@@ -155,8 +157,8 @@ export default function ServiceContactForm({ data, serviceTitle }) {
         setIsSubmitting(true);
         try {
             payload.captchaToken = await executeCaptcha();
-            await submitLead(payload);
-            setSubmitted(true);
+            const result = await submitLead(payload);
+            setSuccessNotice(leadSuccessNotice(result));
             setName("");
             setPhoneDigits("");
             setCarBrand("");
@@ -356,9 +358,12 @@ export default function ServiceContactForm({ data, serviceTitle }) {
                     </div>
                 </form>
             </Container>
+            <FormPendingOverlay open={isSubmitting} />
             <FormSuccessOverlay
-                open={submitted}
-                onClose={() => setSubmitted(false)}
+                open={successNotice != null}
+                onClose={() => setSuccessNotice(null)}
+                message={successNotice?.message}
+                warning={successNotice?.warning}
             />
         </section>
     );

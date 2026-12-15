@@ -1,4 +1,6 @@
 export const SUBMIT_ERROR_MESSAGE = 'Не удалось отправить заявку. Попробуйте ещё раз.';
+export const EMAIL_SENT_MESSAGE = 'Спасибо! Заявка отправлена на email, мы скоро свяжемся с Вами.';
+export const MAX_FAILED_WARNING = 'Не удалось отправить уведомление в Max.';
 
 export function formOptionLabel(options, value) {
     if (!value) return '';
@@ -29,13 +31,35 @@ export function resolveBranchLeadFields(branchSlug, {options = [], branches = []
     };
 }
 
+function isPartialDelivery(data) {
+    return data?.delivery === 'partial' && data?.email === 'sent' && data?.max === 'failed';
+}
+
+/**
+ * Map a lead response to the success overlay.
+ * Partial delivery confirms the email and warns about Max; it is not a form error.
+ */
+export function leadSuccessNotice(result, successMessage) {
+    if (result?.partial) {
+        return {
+            message: EMAIL_SENT_MESSAGE,
+            warning: MAX_FAILED_WARNING,
+        };
+    }
+
+    return {
+        message: successMessage,
+        warning: '',
+    };
+}
+
 export async function submitLead(payload) {
     const base = (process.env.NEXT_PUBLIC_WORDPRESS_URL || '').replace(/\/$/, '');
 
     if (!base) {
         if (process.env.NODE_ENV !== 'production') {
             console.warn('[submitLead] NEXT_PUBLIC_WORDPRESS_URL is not set; skipping request');
-            return;
+            return {ok: true, partial: false};
         }
         throw new Error(SUBMIT_ERROR_MESSAGE);
     }
@@ -51,9 +75,21 @@ export async function submitLead(payload) {
         throw new Error(SUBMIT_ERROR_MESSAGE);
     }
 
+    let data = null;
+    try {
+        data = await response.json();
+    } catch {
+        data = null;
+    }
+
     if (!response.ok) {
         throw new Error(SUBMIT_ERROR_MESSAGE);
     }
+
+    return {
+        ok: true,
+        partial: isPartialDelivery(data),
+    };
 }
 
 export function honeypotValue(form) {
