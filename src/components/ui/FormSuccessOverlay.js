@@ -4,7 +4,7 @@ import {useEffect, useRef} from "react";
 import {AnimatePresence, motion, useReducedMotion} from "framer-motion";
 import Icon from "@/components/icons/Icon";
 
-const DEFAULT_MESSAGE = "Данные успешно отправлены.\nНаш менеджер свяжется с вами\nв ближайшее время";
+const DEFAULT_MESSAGE = "Спасибо! Заявка отправлена, мы скоро свяжемся с Вами.";
 const DEFAULT_DURATION = 4500;
 
 const WARNING_DURATION = 6500;

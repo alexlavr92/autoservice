@@ -29,7 +29,7 @@ function autoservice_leads_register_fields() {
 					'label'           => '',
 					'name'            => '',
 					'type'            => 'message',
-					'message'         => 'Если филиал выбран, заявка уходит на email этого филиала, в его чат Max и на дополнительные email ниже. Если филиал не выбран, письмо уходит на email всех филиалов с пометкой «Филиал не выбран», на дополнительные email и в отдельный чат Max. Форма Feedback отправляется менеджеру по работе с клиентами и на дополнительные email. Для Max создайте бота, добавьте его в чаты и укажите токен и chat_id ниже.',
+					'message'         => 'Если филиал выбран, заявка уходит на email этого филиала, в его чат Max и на дополнительные email ниже. Если выбрано «Не имеет значения» или филиал не указан, заявка уходит на email всех филиалов и во все чаты Max филиалов, а также на дополнительные email. Форма Feedback отправляется менеджеру по работе с клиентами и на дополнительные email. Для Max создайте бота, добавьте его в чаты филиалов и укажите токен и chat_id.',
 					'new_lines'       => 'wpautop',
 					'esc_html'        => 0,
 					'show_in_graphql' => 0,
@@ -91,14 +91,6 @@ function autoservice_leads_register_fields() {
 					'name'            => 'max_chat_id_3',
 					'type'            => 'text',
 					'instructions'    => 'ID чата Max филиала на Бородинской',
-					'show_in_graphql' => 0,
-				),
-				array(
-					'key'             => 'field_as_max_chat_id_unassigned',
-					'label'           => 'Max chat_id, если филиал не выбран',
-					'name'            => 'max_chat_id_unassigned',
-					'type'            => 'text',
-					'instructions'    => 'ID чата Max для заявок, в которых филиал не выбран. В чаты филиалов такие заявки не отправляются.',
 					'show_in_graphql' => 0,
 				),
 				array(
@@ -395,31 +387,32 @@ function autoservice_leads_handle( WP_REST_Request $request ) {
 				return new WP_Error( 'not_configured', 'Филиалы для уведомлений не найдены.', array( 'status' => 503 ) );
 			}
 
+			if ( '' === $max_token ) {
+				return new WP_Error(
+					'not_configured',
+					'Не настроен токен бота Max.',
+					array( 'status' => 503 )
+				);
+			}
+
 			foreach ( $branches as $slug => $branch_record ) {
-				if ( ! is_email( $branch_record['email'] ) ) {
+				if ( ! is_email( $branch_record['email'] ) || '' === $branch_record['chat_id'] ) {
 					return new WP_Error(
 						'not_configured',
-						'Для одного или нескольких филиалов не настроен email.',
+						'Для одного или нескольких филиалов не настроены email и Max.',
 						array(
 							'status' => 503,
 							'branch' => $slug,
 						)
 					);
 				}
-				$email_tos[ $slug ] = $branch_record['email'];
+				$email_tos[ $slug ]   = $branch_record['email'];
+				$max_targets[ $slug ] = $branch_record['chat_id'];
 			}
 
-			$unassigned_chat = trim( (string) autoservice_leads_option( 'max_chat_id_unassigned' ) );
-			if ( '' === $unassigned_chat || '' === $max_token ) {
-				return new WP_Error(
-					'not_configured',
-					'Не настроен чат Max для заявок без филиала.',
-					array( 'status' => 503 )
-				);
+			if ( '' === autoservice_leads_text( $params['branch'] ?? '' ) ) {
+				$params['branch'] = 'Филиал не выбран';
 			}
-
-			$max_targets['unassigned'] = $unassigned_chat;
-			$params['branch']          = 'Филиал не выбран';
 		}
 	}
 
@@ -451,7 +444,10 @@ function autoservice_leads_handle( WP_REST_Request $request ) {
 	}
 
 	$email_body = autoservice_leads_format_message( $lead );
-	$subject = 'Новая заявка с сайта — ' . autoservice_leads_type_label( $type );
+	$subject    = 'Новая заявка с сайта — ' . autoservice_leads_type_label( $type );
+	if ( 'Филиал не выбран' === $lead['branch'] ) {
+		$subject = 'Филиал не выбран — ' . $subject;
+	}
 	$headers = array( 'Content-Type: text/plain; charset=UTF-8' );
 	$email_failed = array();
 	$max_failed   = array();

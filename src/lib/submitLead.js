@@ -1,5 +1,5 @@
 export const SUBMIT_ERROR_MESSAGE = 'Не удалось отправить заявку. Попробуйте ещё раз.';
-export const EMAIL_SENT_MESSAGE = 'Спасибо! Заявка отправлена на email, мы скоро свяжемся с Вами.';
+export const FORM_SUCCESS_MESSAGE = 'Спасибо! Заявка отправлена, мы скоро свяжемся с Вами.';
 export const MAX_FAILED_WARNING = 'Не удалось отправить уведомление в Max.';
 
 export function formOptionLabel(options, value) {
@@ -39,16 +39,16 @@ function isPartialDelivery(data) {
  * Map a lead response to the success overlay.
  * Partial delivery confirms the email and warns about Max; it is not a form error.
  */
-export function leadSuccessNotice(result, successMessage) {
+export function leadSuccessNotice(result) {
     if (result?.partial) {
         return {
-            message: EMAIL_SENT_MESSAGE,
+            message: FORM_SUCCESS_MESSAGE,
             warning: MAX_FAILED_WARNING,
         };
     }
 
     return {
-        message: successMessage,
+        message: FORM_SUCCESS_MESSAGE,
         warning: '',
     };
 }
